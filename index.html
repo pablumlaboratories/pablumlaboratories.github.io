@@ -1,68 +1,144 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>algoroom booking</title>
+<meta name="theme-color" content="#f1f1ef">
+<title>Pablum Laboratories · Intake</title>
+<link rel="icon" href="logo.png">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px 18px 48px; background: #0d0c12; color: #ece9f5; font: 16px/1.45 system-ui, sans-serif; }
-  main { max-width: 440px; margin: 0 auto; }
-  h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: .04em; }
-  p { margin: 0 0 12px; color: #b4aec7; }
-  label { display: block; margin: 22px 0 6px; font-weight: 600; }
-  small { display: block; margin-top: 6px; color: #8f89a3; }
-  input[type=text], select, input[type=file] { width: 100%; padding: 12px; border: 1px solid #393449; border-radius: 8px; background: #17151f; color: inherit; font: inherit; }
-  .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 24px; font-weight: 400; }
-  .check input { width: 22px; height: 22px; flex: none; }
-  img { display: none; width: 160px; margin-top: 10px; border-radius: 8px; }
-  button { width: 100%; margin-top: 24px; padding: 15px; border: 0; border-radius: 8px; background: #8c6cff; color: #fff; font: 600 17px system-ui, sans-serif; }
-  button:disabled { opacity: .5; }
-  #error { margin-top: 14px; color: #ff8d8d; }
-  #done { display: none; text-align: center; }
-  #code { margin: 18px 0; font: 700 64px ui-monospace, monospace; letter-spacing: .12em; }
+  :root {
+    color-scheme: light;
+    --paper: #f1f1ef; --ink: #0b0b0b; --mid: #6b6b68; --line: #c4c4c0;
+    --mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --cut: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  body { background: var(--paper); color: var(--ink); font: 16px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 440px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+
+  header { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  header img { width: 46px; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+  header b { display: block; font-size: 22px; line-height: 1; letter-spacing: .32em; }
+  .label { font: 11px/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; }
+
+  #slotnote { margin-top: 12px; }
+  #progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0 6px; }
+  #progress i { height: 6px; background: var(--line); transform: skewX(-35deg); }
+  #progress i.on { background: var(--ink); }
+
+  section { flex: 1; display: flex; flex-direction: column; padding-top: 22px; }
+  h1 { font-size: 34px; line-height: 1.02; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; outline: none; }
+
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .primary { width: 100%; padding: 18px; background: var(--ink); color: var(--paper); clip-path: var(--cut); font: 600 14px var(--mono); letter-spacing: .24em; text-transform: uppercase; }
+  .primary:disabled { background: var(--line); cursor: default; }
+  .primary:focus-visible { outline-offset: -6px; outline-color: var(--paper); }
+  .link { padding: 10px; font: 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
+  .nav { margin-top: auto; padding-top: 24px; display: flex; flex-direction: column; gap: 6px; }
+
+  .slot { padding: 13px 4px; border: 1px solid var(--ink); font: 13px var(--mono); letter-spacing: .04em; }
+  .slot[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  #walkin { margin-top: 20px; width: 100%; padding: 17px; border-width: 2px; letter-spacing: .2em; text-transform: uppercase; }
+  hr { margin: 20px 0 14px; border: 0; border-top: 1px solid var(--line); }
+  #days { display: flex; border-bottom: 1px solid var(--ink); }
+  #days button { flex: 1; padding: 10px 2px; font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mid); }
+  #days button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  #times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+
+  #name { width: 100%; margin-top: 40px; padding: 8px 0 12px; background: none; color: var(--ink); border: 0; border-bottom: 3px solid var(--ink); font: 800 32px "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase; }
+  #name::placeholder { color: var(--line); }
+  #name:focus-visible { outline: none; border-bottom-width: 6px; margin-bottom: -3px; }
+
+  #stage { position: relative; width: min(100%, 340px, 34vh); flex: none; aspect-ratio: 3 / 4; margin: 18px auto 0; background: var(--ink); overflow: hidden; clip-path: var(--cut); }
+  #stage video, #stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+  #stage .mirror { transform: scaleX(-1); }
+  #guide { position: absolute; inset: 11% 17% 17%; border: 1px solid rgba(255,255,255,.75); clip-path: polygon(0 0, 26% 0, 26% 2px, 74% 2px, 74% 0, 100% 0, 100% 24%, calc(100% - 2px) 24%, calc(100% - 2px) 76%, 100% 76%, 100% 100%, 74% 100%, 74% calc(100% - 2px), 26% calc(100% - 2px), 26% 100%, 0 100%, 0 76%, 2px 76%, 2px 24%, 0 24%); }
+  #camnote { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: var(--paper); }
+  #photoactions { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+
+  #done { text-align: center; align-items: center; }
+  #done img { width: 120px; margin: 8px 0 18px; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; animation: turn 14s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #done img { animation: none; } }
+  #ticket { width: 100%; margin-top: 22px; padding: 22px 16px; background: var(--ink); color: var(--paper); clip-path: var(--cut); }
+  #code { margin: 6px 0 12px; font: 700 60px/1 var(--mono); letter-spacing: .14em; text-indent: .14em; }
+  #ticket p { font-size: 15px; }
+
+  #error { margin-top: 14px; padding: 10px 12px; border: 2px solid var(--ink); font: 13px var(--mono); }
+  #error:empty { display: none; }
 </style>
 </head>
 <body>
 <main>
-  <form id="form">
-    <h1>algoroom</h1>
-    <p>A visit takes about 10 minutes.</p>
+  <header>
+    <img src="logo.png" alt="">
+    <div><b>PABLUM</b></div>
+  </header>
+  <div id="progressblock">
+    <div id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
 
-    <label for="slot">When</label>
-    <select id="slot" required><option value="">Loading times…</option></select>
-
-    <label for="name">Name</label>
-    <input id="name" type="text" maxlength="40" autocomplete="given-name" required>
-    <small>You will hear it spoken in the room.</small>
-
-    <label for="say">How do you say it? (optional)</label>
-    <input id="say" type="text" maxlength="40" placeholder="e.g. SHIV-awn">
-
-    <label for="photo">Face photo (optional)</label>
-    <input id="photo" type="file" accept="image/*">
-    <small>Facing the camera, well lit, only you. It may appear on the walls during your visit. Without a photo you can still take part.</small>
-    <img id="preview" alt="Your photo">
-
-    <label class="check">
-      <input id="consent" type="checkbox" required>
-      <span>I agree that my name and photo are stored in the artist's Google Drive and used in this installation. My name is sent to a voice synthesis service (Fish Audio) so it can be spoken. Photos are deleted when the installation ends.</span>
-    </label>
-
-    <button id="send" type="submit">Book</button>
-    <div id="error" role="alert"></div>
-  </form>
-
-  <section id="done">
-    <h1>You're in</h1>
-    <div id="code"></div>
-    <p id="when"></p>
-    <p>Screenshot this and show the code at the door.</p>
-    <button id="again" type="button">Book another person</button>
+  <section id="step-time">
+    <h1 tabindex="-1">Choose<br>your time</h1>
+    <button id="walkin" class="slot" type="button" data-value="walk-in" aria-pressed="false">I'm here now</button>
+    <hr>
+    <div id="days"></div>
+    <div id="times"></div>
+    <p id="slotnote" class="label">Loading times…</p>
+    <button id="reload" class="link" type="button" hidden>Try again</button>
+    <div class="nav"><button id="next-time" class="primary" type="button" disabled>Continue</button></div>
   </section>
+
+  <section id="step-name" hidden>
+    <h1 tabindex="-1">Your<br>name</h1>
+    <form id="nameform" class="nav" style="flex:1;margin:0;padding:0">
+      <input id="name" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Name" aria-label="Your name">
+      <div class="nav">
+        <button id="next-name" class="primary" type="submit" disabled>Continue</button>
+        <button class="link back" type="button">Back</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="step-photo" hidden>
+    <h1 tabindex="-1">Face<br>capture</h1>
+    <div id="stage">
+      <video id="video" class="mirror" playsinline muted autoplay></video>
+      <img id="shot" alt="Your photo" hidden>
+      <div id="guide"></div>
+      <div id="camnote" class="label"></div>
+    </div>
+    <div id="photoactions">
+      <button id="retake" class="link" type="button" hidden>Retake</button>
+      <button id="upload" class="link" type="button">Upload instead</button>
+      <button id="skip" class="link" type="button">No photo</button>
+    </div>
+    <input id="file" type="file" accept="image/*" capture="user" hidden>
+    <div class="nav">
+      <button id="capture" class="primary" type="button" disabled>Take photo</button>
+      <button id="send" class="primary" type="button" hidden>Confirm booking</button>
+      <button class="link back" type="button">Back</button>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <img src="logo.png" alt="">
+    <h1 tabindex="-1">Intake<br>complete</h1>
+    <div id="ticket">
+      <div id="code"></div>
+      <p id="who"></p>
+      <p id="when"></p>
+    </div>
+    <div class="nav" style="width:100%"><button id="again" class="link" type="button">Book another person</button></div>
+  </section>
+
+  <div id="error" role="alert"></div>
 </main>
 
 <script>
@@ -86,114 +162,259 @@
   }
 
   var $ = function (id) { return document.getElementById(id); };
-  var photo = '';          // base64 JPEG, resized
-  var reading = false;
+  var STEPS = ['time', 'name', 'photo'];
+  var step = 'time';
+  var slot = '';           // 'walk-in' or 'YYYY-MM-DD HH:MM'
   var slotText = {};
+  var photo = '';          // base64 JPEG
+  var skipped = false;
+  var sending = false;
+  var stream = null;
+  var cameraRun = 0;       // bumped to abandon a camera request that is no longer wanted
 
-  function option(value, text, parent) {
-    var o = document.createElement('option');
-    o.value = value;
-    o.textContent = text;
-    (parent || $('slot')).appendChild(o);
+  function error(text) {
+    $('error').textContent = text || '';
+    if (text) $('error').scrollIntoView({ block: 'nearest' });
+  }
+
+  function show(next) {
+    step = next;
+    STEPS.concat('done').forEach(function (s) { $(s === 'done' ? 'done' : 'step-' + s).hidden = s !== step; });
+    var n = step === 'done' ? 3 : STEPS.indexOf(step);
+    Array.prototype.forEach.call($('progress').children, function (bar, i) { bar.className = i <= n ? 'on' : ''; });
+    error('');
+    window.scrollTo(0, 0);
+    if (step === 'photo' && !photo && !skipped) startCamera(); else stopCamera();
+    if (step === 'name') $('name').focus();
+    else document.querySelector((step === 'done' ? '#done' : '#step-' + step) + ' h1').focus({ preventScroll: true });
+  }
+
+  // The phone's own back button steps back through the pages instead of leaving.
+  function go(next) { history.pushState({ step: next }, ''); show(next); }
+  window.addEventListener('popstate', function (e) {
+    var to = (e.state && e.state.step) || 'time';
+    if (step === 'done' || sending) return;          // a sent booking can't be walked back into
+    if (to !== 'time' && !slot) to = 'time';
+    show(to === 'done' ? 'time' : to);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.back'), function (b) {
+    b.addEventListener('click', function () { if (!sending) history.back(); });
+  });
+
+  // ---- 01 time -------------------------------------------------------------
+
+  function pick(value) {
+    slot = value;
+    Array.prototype.forEach.call(document.querySelectorAll('.slot'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === value));
+    });
+    $('next-time').disabled = !value;
+  }
+
+  function button(parent, text, className) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    if (className) b.className = className;
+    b.setAttribute('aria-pressed', 'false');
+    parent.appendChild(b);
+    return b;
+  }
+
+  function showDay(day, slots, tab) {
+    Array.prototype.forEach.call($('days').children, function (b) { b.setAttribute('aria-pressed', String(b === tab)); });
+    $('times').textContent = '';
+    slots.filter(function (s) { return s.day === day; }).forEach(function (s) {
+      var b = button($('times'), s.time, 'slot');
+      b.dataset.value = s.value;
+      b.setAttribute('aria-pressed', String(s.value === slot));
+      b.addEventListener('click', function () { pick(s.value); });
+    });
   }
 
   function loadSlots() {
-    call('slots')
+    $('slotnote').textContent = 'Loading times…';
+    $('slotnote').hidden = false;
+    $('reload').hidden = true;
+    return call('slots')
       .then(function (r) {
         if (!r.ok) throw new Error(r.error);
-        $('slot').innerHTML = '';
-        option('', 'Choose a time');
-        option('walk-in', "I'm here now (walk-in)");
-        var group, day;
         slotText = {};
+        var days = [];
         r.slots.forEach(function (s) {
-          if (s.day !== day) {
-            day = s.day;
-            group = document.createElement('optgroup');
-            group.label = day;
-            $('slot').appendChild(group);
-          }
-          slotText[s.value] = s.day + ', ' + s.time;
-          option(s.value, s.time, group);
+          slotText[s.value] = s.day + ' · ' + s.time;
+          if (days.indexOf(s.day) < 0) days.push(s.day);
         });
+        if (slot && slot !== 'walk-in' && !slotText[slot]) pick('');
+        var current = slotText[slot] ? slotText[slot].split(' · ')[0] : days[0];
+        $('days').textContent = '';
+        $('times').textContent = '';
+        days.forEach(function (day) {
+          var tab = button($('days'), day.replace(',', ''));
+          tab.addEventListener('click', function () { showDay(day, r.slots, tab); });
+          if (day === current) showDay(day, r.slots, tab);
+        });
+        $('slotnote').hidden = days.length > 0;
+        $('slotnote').textContent = 'No times left to book ahead.';
       })
       .catch(function () {
-        $('slot').innerHTML = '';
-        option('', 'Choose a time');
-        option('walk-in', "I'm here now (walk-in)");
-        $('error').textContent = 'Could not load times. Reload the page to try again.';
+        $('slotnote').textContent = 'Could not load times.';
+        $('reload').hidden = false;
       });
   }
 
-  // Resize in the browser: small upload, and the server only ever receives a JPEG.
-  $('photo').addEventListener('change', function () {
-    var file = this.files[0];
-    photo = '';
-    $('preview').style.display = 'none';
-    $('error').textContent = '';
-    if (!file) return;
-    reading = true;
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function () {
-      var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-      var canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      var data = canvas.toDataURL('image/jpeg', 0.9);
-      photo = data.split(',')[1];
-      $('preview').src = data;
-      $('preview').style.display = 'block';
-      URL.revokeObjectURL(url);
-      reading = false;
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      reading = false;
-      $('photo').value = '';
-      $('error').textContent = 'That file could not be read. Please use a JPEG or PNG photo.';
-    };
-    img.src = url;
+  $('walkin').addEventListener('click', function () { pick('walk-in'); });
+  $('reload').addEventListener('click', loadSlots);
+  $('next-time').addEventListener('click', function () { go('name'); });
+
+  // ---- 02 name -------------------------------------------------------------
+
+  $('name').addEventListener('input', function () { $('next-name').disabled = !this.value.trim(); });
+  $('nameform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('name').value.trim()) go('photo');
   });
 
-  $('form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (reading) { $('error').textContent = 'Still reading your photo, try again in a second.'; return; }
-    $('error').textContent = '';
-    $('send').disabled = true;
-    $('send').textContent = 'Sending…';
-    var ready = function () { $('send').disabled = false; $('send').textContent = 'Book'; };
-    var form = { name: $('name').value, say: $('say').value, slot: $('slot').value, consent: $('consent').checked, photo: photo };
-    call('submit', { form: form })
+  // ---- 03 photo ------------------------------------------------------------
+
+  // what the photo step shows: 'live' (camera), 'off' (no camera), 'shot' (have a photo), 'skip'
+  function photoView(mode, note) {
+    var chosen = mode === 'shot' || mode === 'skip';
+    $('video').hidden = mode !== 'live';
+    $('shot').hidden = mode !== 'shot';
+    $('guide').hidden = mode !== 'live';
+    $('camnote').textContent = note || '';
+    $('capture').hidden = chosen;
+    $('capture').disabled = true;
+    $('send').hidden = !chosen;
+    $('retake').hidden = !chosen;
+    $('retake').textContent = mode === 'skip' ? 'Use camera' : 'Retake';
+    $('skip').hidden = chosen;
+    updateSend();
+  }
+
+  function stopCamera() {
+    cameraRun++;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+    $('video').srcObject = null;
+  }
+
+  function startCamera() {
+    stopCamera();
+    var run = cameraRun;
+    var failed = function () {
+      if (run === cameraRun) photoView('off', 'Camera unavailable');
+    };
+    photoView('live', 'Allow camera access');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return failed();
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } } })
+      .then(function (s) {
+        if (run !== cameraRun) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s;
+        $('video').srcObject = s;
+        $('video').onloadeddata = function () { $('camnote').textContent = ''; $('capture').disabled = false; };
+        $('video').play().catch(function () {});
+      })
+      .catch(failed);
+  }
+
+  // The 3:4 centre of the source (what the frame shows), at most 1600 px tall, as a JPEG.
+  // Saved the right way round; only the on-screen picture is mirrored.
+  function keep(source, width, height, mirrored) {
+    var w = Math.min(width, height * 3 / 4);
+    var h = w * 4 / 3;
+    var scale = Math.min(1, 1600 / h);
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    canvas.getContext('2d').drawImage(source, (width - w) / 2, (height - h) / 2, w, h, 0, 0, canvas.width, canvas.height);
+    var data = canvas.toDataURL('image/jpeg', 0.9);
+    photo = data.split(',')[1];
+    skipped = false;
+    $('shot').src = data;
+    $('shot').className = mirrored ? 'mirror' : '';
+    stopCamera();
+    error('');
+    photoView('shot');
+  }
+
+  $('capture').addEventListener('click', function () {
+    var v = $('video');
+    if (v.videoWidth) keep(v, v.videoWidth, v.videoHeight, true);
+  });
+  $('upload').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () {
+    var file = this.files[0];
+    this.value = '';
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () { keep(img, img.naturalWidth, img.naturalHeight, false); URL.revokeObjectURL(url); };
+    img.onerror = function () { URL.revokeObjectURL(url); error('That file could not be read. Please use a JPEG or PNG photo.'); };
+    img.src = url;
+  });
+  $('retake').addEventListener('click', function () { photo = ''; skipped = false; startCamera(); });
+  $('skip').addEventListener('click', function () {
+    stopCamera();
+    photo = '';
+    skipped = true;
+    photoView('skip', 'No photo');
+  });
+
+  // Release the camera when the page is in the background.
+  document.addEventListener('visibilitychange', function () {
+    if (step !== 'photo' || photo || skipped) return;
+    if (document.hidden) stopCamera(); else startCamera();
+  });
+
+  // ---- send + 04 confirmation ----------------------------------------------
+
+  function updateSend() {
+    $('send').disabled = sending || !(photo || skipped);
+    $('send').textContent = sending ? 'Sending…' : 'Confirm booking';
+    $('retake').disabled = $('upload').disabled = sending;
+  }
+
+  $('send').addEventListener('click', function () {
+    var name = $('name').value.trim();
+    sending = true;
+    updateSend();
+    error('');
+    call('submit', { form: { name: name, slot: slot, photo: photo } })
       .then(function (r) {
-        ready();
+        sending = false;
+        updateSend();
         if (!r.ok) {
-          $('error').textContent = r.error;
-          if (r.retrySlots) loadSlots();
+          if (r.retrySlots) { pick(''); go('time'); loadSlots(); }
+          error(r.error);
           return;
         }
         $('code').textContent = r.code;
-        $('when').textContent = r.slot === 'walk-in' ? 'Walk-in: tell the host you have signed up.' : (slotText[r.slot] || r.slot);
-        $('form').style.display = 'none';
-        $('done').style.display = 'block';
-        window.scrollTo(0, 0);
+        $('who').textContent = name;
+        $('when').textContent = r.slot === 'walk-in' ? 'Walk-in' : (slotText[r.slot] || r.slot);
+        go('done');
       })
       .catch(function () {
-        ready();
-        $('error').textContent = 'Could not send. Check your connection and try again.';
+        sending = false;
+        updateSend();
+        error('Could not send. Check your connection and try again.');
       });
   });
 
   $('again').addEventListener('click', function () {
-    $('form').reset();
     photo = '';
-    $('preview').style.display = 'none';
-    $('done').style.display = 'none';
-    $('form').style.display = 'block';
+    skipped = false;
+    $('name').value = '';
+    $('next-name').disabled = true;
+    pick('');
+    history.replaceState({ step: 'time' }, '');
+    show('time');
     loadSlots();
   });
 
+  history.replaceState({ step: 'time' }, '');
+  show('time');
   loadSlots();
 </script>
 </body>
